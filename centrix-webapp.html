@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Centrix Help Desk — โรงพยาบาลจุฬารัตน์ 9</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+  background: #f0f4f8; color: #1a202c;
+  height: 100svh; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #1a56a0 0%, #2563eb 100%);
+  color: white; padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2); flex-shrink: 0;
+}
+.header-icon { font-size: 24px; }
+.header-title { font-size: 14px; font-weight: 700; }
+.header-sub { font-size: 11px; opacity: 0.8; margin-top: 1px; }
+.badge {
+  margin-left: auto; font-size: 10px; padding: 3px 8px;
+  border-radius: 10px; white-space: nowrap;
+  background: rgba(255,255,255,0.2);
+}
+
+/* Setup Banner (shown when API key not set) */
+.setup-banner {
+  background: #fef3c7; border-bottom: 2px solid #f59e0b;
+  padding: 10px 16px; font-size: 12px; color: #92400e;
+  display: none; flex-shrink: 0;
+}
+.setup-banner.visible { display: block; }
+.setup-banner strong { color: #78350f; }
+.setup-banner code {
+  background: #fde68a; padding: 1px 5px;
+  border-radius: 3px; font-size: 11px;
+}
+
+/* Quick Topics */
+.quick-bar {
+  background: white; padding: 8px 14px 10px;
+  border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+}
+.quick-label { font-size: 10px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.quick-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.quick-scroll::-webkit-scrollbar { display: none; }
+.qbtn {
+  flex-shrink: 0; background: #eff6ff; border: 1px solid #bfdbfe;
+  color: #1d4ed8; font-size: 12px; padding: 5px 10px;
+  border-radius: 14px; cursor: pointer; font-family: inherit;
+  transition: all 0.15s; -webkit-tap-highlight-color: transparent;
+}
+.qbtn:hover, .qbtn:active { background: #2563eb; color: white; border-color: #2563eb; }
+
+/* Chat Area */
+.chat-area {
+  flex: 1; overflow-y: auto; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.chat-area::-webkit-scrollbar { width: 3px; }
+.chat-area::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+.msg { display: flex; gap: 8px; align-items: flex-end; }
+.msg.user { flex-direction: row-reverse; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.msg.bot .avatar { background: #dbeafe; }
+.msg.user .avatar { background: #d1fae5; }
+.bubble {
+  max-width: 85%; padding: 9px 13px;
+  border-radius: 14px; font-size: 13px;
+  line-height: 1.65; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+.msg.bot .bubble { background: white; border-bottom-left-radius: 4px; }
+.msg.user .bubble { background: #2563eb; color: white; border-bottom-right-radius: 4px; }
+.bubble .path {
+  background: #f1f5f9; border-left: 3px solid #3b82f6;
+  padding: 4px 8px; margin: 5px 0;
+  border-radius: 0 5px 5px 0; font-size: 11.5px;
+  color: #374151; font-family: monospace; display: block;
+}
+.ai-badge {
+  margin-top: 7px; padding: 3px 8px;
+  border-radius: 6px; font-size: 10.5px;
+  display: inline-block;
+  background: #f0fdf4; border: 1px solid #86efac; color: #166534;
+}
+
+/* Loader */
+.typing { display: flex; gap: 4px; padding: 4px 0; }
+.typing span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #93c5fd; animation: bounce 1.3s infinite;
+}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:.5} 30%{transform:translateY(-7px);opacity:1} }
+.loader-txt { font-size: 11px; color: #94a3b8; margin-top: 3px; font-style: italic; }
+
+/* Input Area */
+.input-row {
+  background: white; border-top: 1px solid #e2e8f0;
+  padding: 8px 12px; display: flex; gap: 8px;
+  align-items: flex-end; flex-shrink: 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.inp {
+  flex: 1; border: 1.5px solid #cbd5e1; border-radius: 12px;
+  padding: 8px 12px; font-size: 14px; font-family: inherit;
+  resize: none; outline: none; line-height: 1.5;
+  max-height: 100px; overflow-y: auto;
+  transition: border-color 0.2s; color: #1a202c;
+  -webkit-appearance: none;
+}
+.inp:focus { border-color: #2563eb; }
+.inp::placeholder { color: #94a3b8; }
+.send {
+  background: #2563eb; color: white; border: none;
+  border-radius: 10px; width: 40px; height: 40px;
+  cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.send:hover:not(:disabled) { background: #1d4ed8; }
+.send:disabled { background: #93c5fd; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     ⚙️  ตั้งค่าที่นี่เท่านั้น — แก้ไข API_KEY ด้านล่าง
+     ============================================================ -->
+<script>
+const API_KEY = 'AIzaSyDAsw5Yp161UkvxOvhDrhRSRkV_XSmhfS8'; // ← วาง Gemini API Key ของคุณที่นี่
+const HOSPITAL_NAME = 'โรงพยาบาลจุฬารัตน์ 9 แอร์พอร์ต';
+const SYSTEM_NAME = 'ระบบ MEDHIS / Centrix';
+const GO_LIVE_DATE = '1 มิถุนายน 2569';
+</script>
+<!-- ============================================================ -->
+
+<div class="header">
+  <div class="header-icon">🏥</div>
+  <div>
+    <div class="header-title">Centrix Help Desk</div>
+    <div class="header-sub" id="hosp-sub">โหลดอยู่...</div>
+  </div>
+  <div class="badge">🤖 Gemini AI</div>
+</div>
+
+<div class="setup-banner" id="setup-banner">
+  ⚠️ <strong>Admin:</strong> กรุณาเปิดไฟล์ HTML แล้วแทนที่ <code>YOUR_GEMINI_API_KEY_HERE</code>
+  ด้วย API Key จาก <strong>aistudio.google.com</strong> ก่อนเปิดให้เจ้าหน้าที่ใช้งาน
+</div>
+
+<div class="quick-bar">
+  <div class="quick-label">หัวข้อด่วน</div>
+  <div class="quick-scroll">
+    <button class="qbtn" onclick="q('ขั้นตอนลงทะเบียนผู้ป่วยใหม่ในระบบทำอย่างไร')">📋 ลงทะเบียน</button>
+    <button class="qbtn" onclick="q('แพทย์สั่งยาในระบบ MEDHIS ทำอย่างไร มีขั้นตอนอะไรบ้าง')">💊 สั่งยา</button>
+    <button class="qbtn" onclick="q('เภสัชกรจ่ายยา Dispense Allocate ในระบบทำอย่างไร')">🏪 จ่ายยา</button>
+    <button class="qbtn" onclick="q('OPD Worklist สถานะผู้ป่วยนอก คัดกรอง Screening ทำอย่างไร')">🩺 OPD</button>
+    <button class="qbtn" onclick="q('ขั้นตอนรับผู้ป่วยฉุกเฉิน Emergency Triage ESI Level ทำอย่างไร')">🚨 ER</button>
+    <button class="qbtn" onclick="q('ขั้นตอนการเงิน Billing ชำระเงิน ออกใบเสร็จ ทำอย่างไร')">💰 การเงิน</button>
+    <button class="qbtn" onclick="q('เวชระเบียน MRD ส่งแฟ้ม ยืมแฟ้ม Folder Issue ทำอย่างไร')">📁 MRD</button>
+    <button class="qbtn" onclick="q('Doctor EMR แพทย์บันทึกการตรวจ Diagnosis ICD10 อย่างไร')">👨‍⚕️ Doctor EMR</button>
+    <button class="qbtn" onclick="q('IPD ผู้ป่วยใน Discharge Advice Discharge Order จำหน่ายผู้ป่วย')">🛏️ IPD</button>
+    <button class="qbtn" onclick="q('บันทึกประวัติแพ้ยา Drug Allergy Naranjo Algorithm ในระบบ')">⚠️ แพ้ยา</button>
+    <button class="qbtn" onclick="q('Patient Merge รวมประวัติผู้ป่วยที่มี HN ซ้ำทำอย่างไร')">🔗 Patient Merge</button>
+    <button class="qbtn" onclick="q('เช็คสิทธิ สปสช NSHO Authentication ในระบบทำอย่างไร')">🏷️ สิทธิ สปสช.</button>
+    <button class="qbtn" onclick="q('สั่ง Lab สิ่งส่งตรวจ Specimen Collection ในระบบทำอย่างไร')">🧪 LAB</button>
+    <button class="qbtn" onclick="q('Medication Reconciliation ยาเดิมผู้ป่วย Pharmacy ทำอย่างไร')">💉 Med Reconcile</button>
+    <button class="qbtn" onclick="q('OP Refill เติมยาโดยไม่พบแพทย์ทำอย่างไร')">🔄 OP Refill</button>
+  </div>
+</div>
+
+<div class="chat-area" id="chat">
+  <div class="msg bot">
+    <div class="avatar">🤖</div>
+    <div class="bubble" id="welcome-msg">
+      กำลังโหลด...
+    </div>
+  </div>
+</div>
+
+<div class="input-row">
+  <textarea class="inp" id="inp" placeholder="พิมพ์คำถามเกี่ยวกับระบบ MEDHIS..." rows="1"
+    onkeydown="handleKey(event)" oninput="resize(this)"></textarea>
+  <button class="send" id="sendBtn" onclick="send()">➤</button>
+</div>
+
+<script>
+// =====================================================
+// KNOWLEDGE BASE — คู่มือ Centrix MEDHIS ทุกโมดูล
+// =====================================================
+const KNOWLEDGE = `=== คู่มือระบบ ${SYSTEM_NAME} — ${HOSPITAL_NAME} (เริ่มใช้ ${GO_LIVE_DATE}) ===
+
+== โมดูล 1: เวชระเบียน (MRD) ==
+เมนูหลัก: MRD
+1. สร้างแฟ้มผู้ป่วยใหม่: ระบบสร้างอัตโนมัติเมื่อมี New Register (OPD) หรือ Admit (IPD)
+   ตั้งค่าจาก: Framework > App Setting > Registration > MRD Auto file request
+2. MRD Worklist — แท็บต่างๆ:
+   - Registration Request: แฟ้มผู้ป่วยเก่า Walk-in ระบบสร้าง Request อัตโนมัติ
+   - Manual Request: แฟ้มที่ยืมแบบ Manual
+   - Returns: แฟ้มที่ส่งคืนจากแผนก
+   - New Folder: แฟ้มผู้ป่วยใหม่
+3. Folder Issue (ส่งแฟ้มออก):
+   - Appointment Issue: MRD > Folder Issue > Appointment Issue > ระบุ Department + Date > ค้นหา > เลือก > Issue
+   - Direct Issue (Walk-in): MRD > Folder Issue > Direct Issue > Search Patient > Select Folder > ระบุแผนก > Issue
+   - จาก Worklist: Tab "Registration Request" > กด Issue
+4. Folder Return (รับแฟ้มคืน): MRD > Folder Return > ระบุ HN + Visit + ห้องแฟ้มเวชระเบียน > Save
+5. Folder Requests (ยืมแฟ้ม): MRD > Folder Requests > ระบุ HN + Visit + ห้องแฟ้ม + เหตุผล + ชื่อแพทย์ > Save
+6. Folder Transfer (ส่งต่อแฟ้มระหว่างแผนก): MRD > Folder Transfer > ระบุ HN + Visit + แผนกปลายทาง + ชื่อแพทย์ > Save
+7. Patient Merge (รวมประวัติ HN ซ้ำ): MRD > Patient Merge > กด "Merge"
+   - Primary Patient: HN หลักที่เก็บไว้
+   - Secondary Patient: HN รองที่จะรวม
+   - เลือก Merge all visit หรือเฉพาะบาง Visit > ระบุเหตุผล > Confirm > Yes
+   - ยกเลิก Merge: ค้นหารายการที่ Merge แล้ว > UNMERGE
+
+== โมดูล 2: ลงทะเบียน (Registration) ==
+เมนูหลัก: Registration > OP Registration
+ค้นหาผู้ป่วยจาก: HN / ชื่อ-นามสกุล / บัตรประชาชน / เบอร์โทร
+
+1. ผู้ป่วยใหม่ (New Patient):
+   OP Registration > Search ไม่เจอ > กด "New Patient"
+   กรอก: Basic Details (Title/ชื่อ/นามสกุล/เพศ/DOB/เลขบัตร/เบอร์โทร)
+   Address Detail > Visit Detail (Department + Careprovider + Visit Type + Priority)
+   Payor Details (สิทธิการรักษา ค่าเริ่มต้น SELFPAY) > Additional Detail > Next of Kin > SAVE
+   ฟิลด์บังคับมีเครื่องหมาย * และแถบสีแดง
+
+2. ผู้ป่วยเก่า (Existing Patient):
+   OP Registration > Search > เลือก > "Select"
+   Revisit Alert: NEW VISIT (เปิดใหม่) หรือ REVISIT (ต่อเนื่อง)
+   ตรวจสอบ/แก้ไข Basic Details + Visit Detail + Payor > SAVE
+   Copy สิทธิจาก Visit เก่า: กด "Copy from previous visit"
+
+3. ผู้ป่วยนัด (Appointment):
+   วิธี 1: OP Registration > ค้นหา > ระบบแสดง Appointment > Link to Appt > SAVE
+   วิธี 2: OPD Worklist > Tab APPOINTMENTS > เลือกรายชื่อ > SAVE
+   ยกเลิกเชื่อมนัด: "Unlink from Appointment"
+
+4. ผู้ป่วยฉุกเฉิน: Emergency > Emergency Registration
+   New Patient (เปิดใหม่) หรือปิด New Patient แล้ว Search (ผู้ป่วยเก่า)
+   ฟิลด์บังคับ: First Name + Department (Default: Emergency) > Save > สร้าง MRN อัตโนมัติ
+
+5. Mass Casualty (อุบัติเหตุหมู่): Emergency > Mass Casualty
+   ระบุ Incident Details + จำนวน Adult/Child แยกเพศ > Escort Name > Save
+   ระบบสร้างชื่อผู้ป่วยเป็น "Incident_Adult/Child_เพศ_ลำดับ"
+
+6. Modify Demographics (แก้ไขข้อมูลผู้ป่วย):
+   เข้าจาก OP Registration / OPD Worklist / Ward Board > Icon > "Modify Demographics" > แก้ไข > Save
+
+7. เช็คสิทธิ สปสช. (NSHO Authentication):
+   Demographics > Basic Details > ใส่เลขบัตรประชาชน > กด "เช็คสิทธิ" > ระบบดึงสิทธิมาแสดง
+
+8. Bulk Registration: Registration > Bulk Registration > Choose File (Excel Template) > Load Excel Data > Register
+
+9. Pre-Registration: Registration > Pre-Registration > กรอก Basic Detail > Save
+
+== โมดูล 3: OPD ผู้ป่วยนอก ==
+เมนูหลัก: OPD > OPD Worklist
+สถานะผู้ป่วย: Registered → Arrived → Screening Completed → Consultation Started → Consultation Completed → Medical Discharge → Billing In Progress → Financial Discharge
+
+การคัดกรอง (Screening):
+1. เลือกผู้ป่วย Status: REGISTERED > เปลี่ยนเป็น Arrived
+2. บันทึก Vital Signs: Icon "Charting" > Vital Sign Chart > ใส่ค่า > Save
+3. เปลี่ยน Status เป็น "Screening Completed" → ชื่อไปแสดงในหน้าแพทย์
+4. Assign Careprovider (ถ้ายังไม่ระบุแพทย์): Icon "Assign Careprovider"
+
+Execute Order: Visit Details > Tasks > Icon "Execute Order" > Status = Execute Order > Save
+Collection Specimen: Lab Worklist > NEW > ค้นหา > Print Sticker > "Collect Specimen" > Confirm > Save
+Medical Discharge: เปลี่ยน Status → Medical Discharge → ชื่อไปแสดงที่แผนกการเงิน
+Appointment: OPD > Appointments > เลือก Department/แพทย์ > เลือกวันเวลา > ค้นหาชื่อผู้ป่วย > SAVE > Print บัตรนัด
+
+== โมดูล 4: Doctor EMR ==
+เมนูหลัก: OPD > Doctor Worklist
+แท็บใน Doctor Worklist: OutPatients, Appointments, InPatients, Consult/Referrals, Medicine Reject, Lab Reports, Radiology Reports, Statistics, Doctor Fee
+
+=== OPD EMR ===
+เข้า EMR: กดชื่อผู้ป่วยจาก Doctor Worklist > กด START > Status: Consultation Started
+บันทึก:
+- Chief Complaints (CC): อาการแรกรับ (Free Text / Search / Ticksheet / Previous Data / Favourite)
+- Present Illness (PI), Past History, Family History, Personal History (Alcohol/Drug/Smoking)
+- Examination: ตรวจร่างกาย (Free Text / Annotation / Form)
+- Diagnosis: วินิจฉัย + ICD10 (พิมพ์ชื่อหรือรหัส)
+- Procedure + ICD9
+สิ้นสุดตรวจ: กด END > Status: Consultation Completed
+ใบรับรองแพทย์: EMR Menu > เลือก Template > กรอก > Print หรือ Finalize
+
+OPD Consult (ส่งปรึกษา): Referrals > Tab Consult > ระบุ Department ปลายทาง > Save → ระบบส่งชื่อผู้ป่วยไปแผนกปลายทาง
+Referral Out (ส่งตัว รพ.อื่น): Referrals > Tab Referral Out > บันทึก > Save → ระบบออกใบส่งตัว
+Admit ผู้ป่วยใน: Referrals > Tab Admission > ระบุ Ward + แพทย์เจ้าของไข้ > เพิ่ม Pre-Admit Order > Save
+
+=== IPD EMR ===
+เข้า: Ward Board > คลิก Bed > View EMR
+Daily Order: กด + ใน Daily > สั่ง Order Type = Daily Order
+Continuous Order (ยาเท่านั้น): Type = Continuous ระบบส่งยาทุกวันจนกว่าจะ Discontinue
+Progress Notes: บันทึกรายวัน
+IPD Consult: Icon "IPD Consult" > Basic Detail > Save > Consult Detail > Close > YES
+
+Discharge Process (4 ขั้นตอน):
+1. Discharge Advice (แพทย์): วางแผนวัน-เวลากลับบ้าน
+2. Discharge Order (แพทย์): Discharge Summary + Diagnosis + สั่งยากลับบ้าน (Discharge Medication) + ปิด Order
+3. Medical Discharge (พยาบาล): คืนยา + Close Order → ชื่อผู้ป่วยไปที่การเงิน
+4. Final Discharge (พยาบาล): Confirm สุดท้าย → ชื่อออกจาก Ward
+
+== โมดูล 5: Orders (คำสั่งการรักษา) ==
+เข้าจาก: Icon Order ใน Worklist หรือ View EMR > Orders
+
+วิธีสั่ง:
+1. สั่ง Lab/X-ray/บริการ: Search Order Item > เลือก > Nursing Instruction / Priority=Stat (กรณีด่วน) > Password > SAVE
+2. สั่งยา: Search ยา > ระบุ Dosage + Route + Frequency + Duration > (Refill ถ้าต้องการ) > Password > SAVE
+
+Drug Alert ที่อาจแสดง:
+🔴 Drug Allergy: ผู้ป่วยแพ้ยานี้
+⚡ High Alert Drug: ยาความเสี่ยงสูง
+💊 Drug Interaction: ยามีอันตรกิริยา
+🤰 Pregnancy Alert: ยาในหญิงตั้งครรภ์
+🍼 Lactation Alert: ยาในหญิงให้นมบุตร
+🔁 Drug Duplicate: สั่งยาซ้ำ
+📏 Drug Dosage Limit: เกินขนาดที่กำหนด
+🧪 Drug-Investigation Interaction: ผลแล็บมีผลต่อยา
+📋 Drug Use Evaluation (DUE): ต้องประเมินการใช้ยา
+🩺 Drug-to-Diagnosis Interaction: ยามีผลกับโรคประจำตัว
+
+3. Taper Dose: ระบุยาปกติ > "Add Taper Dose" > ระบุ Dose ที่ 2, 3...
+4. Tick Sheet: Tab TICK SHEET > เลือกรายการ > ORDER DETAILS > Password > SAVE
+5. Favorites: Tab FAVORITES > เลือก > ตรวจสอบ > SAVE
+6. Order Set: Search Order Set > เลือก > ตรวจสอบ > Password > SAVE
+7. Package: Tab PACKAGE > Search Package > Yes > เลือกรายการ > Password > SAVE
+
+Cancel Order: ORDER PROFILE > เลือกรายการ > Cancel Order > เหตุผล > Save (เฉพาะ Status: Ordered)
+Repeat Order: ORDER PROFILE > เลือก > Repeat Order > ตรวจสอบ > Password > SAVE
+Discontinue (หยุดยา IPD): กด Discontinue > ระบุ End Time + เหตุผล
+Discharge Medication: Type = Discharge Medication ระบุยากลับบ้าน
+
+== โมดูล 6: เภสัชกรรม (Pharmacy) ==
+เมนูหลัก: Pharmacy Worklist > Tab Dispensing
+
+1. จ่ายยา OPD (Allocate & Dispense):
+   ค้นหาใบสั่งยา > คลิกเลือก > ตรวจสอบ Order Details + Alerts
+   สถานะ: (1) Register → (2) Allocate → (3) Verify → (4) Dispense
+   หรือ: Allocate & Dispense (ตัด Stock + จ่ายยาในครั้งเดียว)
+   ยาไม่พอ: จ่ายบางส่วน → Status: Partially Allocated → Print ใบค้างยา
+
+2. OP Refills (เติมยาโดยไม่พบแพทย์):
+   ผู้ป่วยลงทะเบียนก่อน > Pharmacy Worklist > Tab OP Refills > ค้นหาผู้ป่วย (วันที่สั่งยาครั้งแรก)
+   เลือกรายการยา > Repeat Refill > Yes → รายการยาไปแสดงใน Dispensing
+
+3. Med Reject (ปฏิเสธการจ่ายยา):
+   เลือกใบสั่งยา > Med Reject > เลือกรายการ + เหตุผล > Confirm
+   → ระบบส่งกลับไปแพทย์ (Doctor Worklist > Medicine Reject)
+   แพทย์เลือก: Confirm to Order (ยืนยัน) หรือ Cancel Order (ยกเลิก)
+
+4. Drug Allergy (แพ้ยา):
+   เข้าจาก Icon แพ้ยาในใบสั่งยา หรือ EMR > Allergies
+   ไม่มีประวัติแพ้: กด "No Known Drug Allergy"
+   มีประวัติแพ้: Drug Allergy Icon > ระบุ Type + Severity + Symptom
+   Naranjo Algorithm: กด Naranjo > บันทึก > ระบบคำนวณคะแนน > Save
+
+5. Medication Reconciliation (ยาเดิมผู้ป่วย):
+   Tab Med Reconcile > เพิ่มรายการยาเดิม > ระบุแหล่งข้อมูล + Last Dosage Date > Save
+   แพทย์ Review: Continue / Change / Discontinue / Hold
+
+6. IP Fill (จ่ายยาผู้ป่วยใน):
+   Pharmacy > IP Fill > เลือก Ward > Generate IP Fill > แก้ไขจำนวน > Save
+   → Allocate Dispense (ถ้า Stock = 0 ให้เติมก่อน)
+
+7. Med Return (รับคืนยา OPD): เลือกใบสั่งยา > Med Return > เลือกรายการ > ระบุ Balance > Save
+   Tab Returns > Verify Return หรือ Cancel Return
+
+8. Dispensed Return (รับคืนยา IPD): Visit Details > Dispense Return > เลือก Store > ระบุ Balance > Save
+
+9. Manufacturing/Repacking: Pharmacy > Manufacturing > Type (Manufacturing/Repacking) > ระบุ Output/Input > Save > Approve
+
+10. Stock Ledger: Inventory Mgmt > Stock Ledger > ระบุ Date Range + Store + Item > Search
+11. Expiring Items: Inventory Mgmt > Stock Balance > Tab EXPIRED STOCKS / ACTIVE STOCKS > ระบุ "Expires Within X days"
+
+== โมดูล 7: การเงิน (Billing) ==
+เมนูหลัก: OP Billing > OP Cashier Worklist
+Flow: Medical Discharge → Tab "Medical Discharges" → Lock → Allocate Bill → Auto Allocate → Generate Bill → Settle → Financial Discharge
+
+1. Allocate Bill: ดูค่าใช้จ่ายแยกตามสิทธิ > กด "Allocate Bill"
+2. Modify Payor: แก้ไข/เพิ่มสิทธิ > ระบุ Rank > Save > Allocate All อีกครั้ง
+3. Generate Bill: กด "Generate Bill" → แสดงหน้า Bills
+
+วิธีชำระเงิน:
+- Invoice: กรณีประกัน/บริษัทคู่สัญญา > เลือก Payor/Agreement > Settle
+- Cash: Payment Mode = Cash > ระบุ Amount > Settle
+- Credit Card: ระบุ Card Type / Card Holder / Card Number (4 ตัวท้าย) / Bank / Expiry > Settle
+- EDC: Enable EDC > EDC Config > Settle (ส่งข้อมูลไปเครื่อง EDC)
+- Transfer: ระบุ Bank Name + Date + Transaction Number > Settle
+- Cheque: ระบุ Bank + Due Date + เลขที่เช็ค > Settle
+- ชำระหลายประเภท: กด + เพิ่ม
+⚠️ ต้องรอยาสถานะ Registered/Allocated/Dispensed จึงออกใบเสร็จได้
+
+Cancel Bill: Tab "Bills" > เลขที่เอกสาร > Cancel > เหตุผล > Save (ภายใน 24 ชั่วโมง)
+Deposit: OP Billing > Deposits > Search Patient > ระบุ Towards + Payment Mode + Amount > Save
+ตัดใช้ Deposit: Generate Bill > Settle > ✓ "Use Deposit?" > Apply > Settle
+Interim Bill: Lock > Interim Bill > Split by (Group/Careprovider/Department) > เลือกรายการ > Settle
+Bill History: OP Billing > Bill History > Search → ดู Summary / Bills / Deposits
+Unbilled Patients: OP Billing > Unbilled Patients → รายชื่อค้างชำระ
+IP Billing: IP Billing > Inpatient Expenses > Search > ดูค่าใช้จ่าย + Print
+
+== โมดูล 8: ผู้ป่วยฉุกเฉิน (Emergency) ==
+เมนูหลัก: Emergency
+
+1. Emergency Registration: New Patient หรือ Search Patients (เก่า) > Save → สร้าง MRN
+2. Mass Casualty: Incident Details + จำนวน Adult/Child + เพศ + Escort Name > Save
+3. Whiteboard: แสดงรายชื่อผู้ป่วย ER ทั้งหมด พร้อม ESI Level (สี) / Waiting Time / Status
+4. Triage: Visit > Icon Triage > Triaged By + CC + PI + ESI Level + Glasgow Coma Scale > Save
+   ดูประวัติ Triage เก่า: Tab PAST TRIAGE
+
+5. Emergency Discharge: Icon Emergency Discharge > Date/Time + Recommended By + Discharge Type + Discharge Status
+   Discharge Status:
+   - Discharge: กลับบ้าน
+   - Death: เสียชีวิต
+   - Referred to Admission: รับ IPD → ระบุ Ward
+   - Referred to Other Hospital: ส่งตัว รพ.อื่น
+   - Send to OR: เข้าผ่าตัด
+   > Save → Status: Medical Discharge → เข้าการเงิน
+
+== สรุป Navigation Path ==
+MRD: MRD > Folder Issue / Worklist / Folder Return / Folder Requests / Folder Transfer / Patient Merge
+Registration: Registration > OP Registration / Pre-Registration / Bulk Registration
+OPD: OPD > OPD Worklist / Appointments
+Doctor OPD: OPD > Doctor Worklist → คลิกชื่อผู้ป่วย → EMR
+Doctor IPD: Inpatient > Ward Board → View EMR
+Orders: Icon Order ใน Worklist หรือจาก EMR > Orders
+Pharmacy: Pharmacy Worklist > Dispensing / OP Refills / Returns / IP Fill / Manufacturing
+Billing: OP Billing > OP Cashier Worklist / Deposits / Bill History / Unbilled Patients
+IP Billing: IP Billing > Inpatient Expenses
+Emergency: Emergency > Emergency Registration / Mass Casualty / Whiteboard`;
+
+// =====================================================
+// UI Setup
+// =====================================================
+document.getElementById('hosp-sub').textContent = `${HOSPITAL_NAME} · ${SYSTEM_NAME}`;
+document.getElementById('welcome-msg').innerHTML =
+  `สวัสดีครับ! ผมคือ <strong>Centrix Help Desk</strong> พร้อมตอบทุกคำถามเกี่ยวกับระบบ MEDHIS ครับ<br><br>
+  ถามได้เป็นภาษาพูดธรรมดา เช่น<br>
+  • <em>"ลงทะเบียนผู้ป่วยใหม่ทำยังไง?"</em><br>
+  • <em>"เภสัชกรจะปฏิเสธยาในระบบยังไง?"</em><br>
+  • <em>"ผู้ป่วยฉุกเฉินที่ไม่รู้ชื่อลงทะเบียนได้ไหม?"</em><br><br>
+  หรือกดปุ่มหัวข้อด่วนด้านบนได้เลยครับ 👆`;
+
+if (API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
+  document.getElementById('setup-banner').classList.add('visible');
+}
+
+// =====================================================
+// Gemini API Call
+// =====================================================
+async function askGemini(question) {
+  if (API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
+    throw new Error('กรุณาตั้งค่า API Key ใน HTML ก่อนใช้งาน');
+  }
+
+  const prompt = `คุณเป็นผู้เชี่ยวชาญระบบ Centrix (MEDHIS) ของ${HOSPITAL_NAME}
+ตอบเป็นภาษาไทย ใช้ภาษาพูดธรรมดา อธิบายเป็นขั้นตอนชัดเจน
+ถ้ามีเมนูหรือ Path ให้ระบุเป็น "เมนู: ..." เสมอ
+ตอบจากข้อมูลในคู่มือเท่านั้น ถ้าไม่มีให้บอกว่า "ไม่พบในคู่มือ กรุณาสอบถาม Super User"
+
+${KNOWLEDGE}
+
+คำถาม: ${question}`;
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2048 }
+      })
+    }
+  );
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    if (res.status === 429) throw new Error('เกินขีดจำกัด API (15 req/นาที) — กรุณารอสักครู่แล้วลองใหม่');
+    if (res.status === 400) throw new Error('API Key ไม่ถูกต้อง — กรุณาตรวจสอบในไฟล์ HTML');
+    throw new Error(`API Error ${res.status}: ${err.error?.message || 'Unknown'}`);
+  }
+
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่ได้รับคำตอบจาก AI';
+}
+
+// =====================================================
+// Chat UI
+// =====================================================
+const chatEl  = document.getElementById('chat');
+const inpEl   = document.getElementById('inp');
+const sendBtn = document.getElementById('sendBtn');
+let busy = false;
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatAnswer(text) {
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  text = text.replace(/((?:เมนู|เข้าจาก|Navigation|Path|เส้นทาง)[:\s：]+)([^\n<]{5,})/g,
+    (_, pre, path) => `${pre}<span class="path">${path.trim()}</span>`);
+  text = text.replace(/\n(\d+[\.\)])/g, '<br><strong>$1</strong>');
+  text = text.replace(/\n[•\-]\s/g, '<br>• ');
+  text = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+function addMsg(role, html) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.innerHTML = `<div class="avatar">${role === 'user' ? '👤' : '🤖'}</div><div class="bubble">${html}</div>`;
+  chatEl.appendChild(d);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return d;
+}
+
+function showLoader() {
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'loader';
+  d.innerHTML = `<div class="avatar">🤖</div><div class="bubble">
+    <div class="typing"><span></span><span></span><span></span></div>
+    <div class="loader-txt">Gemini กำลังวิเคราะห์คู่มือ...</div>
+  </div>`;
+  chatEl.appendChild(d);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function hideLoader() {
+  const el = document.getElementById('loader');
+  if (el) el.remove();
+}
+
+async function send() {
+  const txt = inpEl.value.trim();
+  if (!txt || busy) return;
+  busy = true; sendBtn.disabled = true;
+  inpEl.value = ''; inpEl.style.height = 'auto';
+  addMsg('user', escHtml(txt));
+  showLoader();
+
+  try {
+    const ans = await askGemini(txt);
+    hideLoader();
+    const msgEl = addMsg('bot', formatAnswer(ans));
+    const badge = document.createElement('div');
+    badge.className = 'ai-badge';
+    badge.textContent = '✨ ตอบโดย Gemini 2.0 Flash';
+    msgEl.querySelector('.bubble').appendChild(badge);
+  } catch (err) {
+    hideLoader();
+    addMsg('bot', `⚠️ ${escHtml(err.message)}`);
+  }
+
+  busy = false; sendBtn.disabled = false;
+  inpEl.focus();
+}
+
+function q(txt) { inpEl.value = txt; send(); }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }
+function resize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 100) + 'px'; }
+</script>
+</body>
+</html>
